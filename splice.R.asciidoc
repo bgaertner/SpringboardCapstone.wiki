@@ -1,49 +1,35 @@
 ----
 require(psych)
-
 require(plyr)
-
 require(e1071)
-
 #open data
 
 library(readr)
-
 splice <- read_csv("~/Documents/Springboard Data Science/Capstone/data/splice.data")
 
 #turn into dataframe
-
 splice_df<-data.frame(splice)
 
-
 #pull sequence column into one column per letter
-
 splice_df_sequence<-matrix(unlist(strsplit(as.character(splice_df$Sequence),'')), ncol=60, byrow=TRUE)
 
 #give your new matrix column headers
-
 headers<-(1:60)
-
 colnames(splice_df_sequence)<-headers
 
 #check out new data
-
 summary(splice_df_sequence)
 
 #turn anything that's not an A, T, C, or G into NA
-
 for (i in 1:ncol(splice_df_sequence)){
   splice_df_sequence[,i][splice_df_sequence[,i]=="D"]<-NA
 }
-
 for (i in 1:ncol(splice_df_sequence)){
   splice_df_sequence[,i][splice_df_sequence[,i]=="N"]<-NA
 }
-
 for (i in 1:ncol(splice_df_sequence)){
   splice_df_sequence[,i][splice_df_sequence[,i]=="S"]<-NA
 }
-
 for (i in 1:ncol(splice_df_sequence)){
   splice_df_sequence[,i][splice_df_sequence[,i]=="R"]<-NA
 }
@@ -51,7 +37,6 @@ for (i in 1:ncol(splice_df_sequence)){
 summary(splice_df_sequence)
 
 #dummycode your sequence data
-
 processedData = matrix(0,nrow(splice_df_sequence),1)
 
 for (i in 1:ncol(splice_df_sequence)) { 
@@ -59,17 +44,12 @@ for (i in 1:ncol(splice_df_sequence)) {
 }
 
 processedData = processedData[,-1]
-
 head(processedData)
-
 dim(processedData)
 
 #put headers in the columns
-
 numCols = ncol(splice_df_sequence)
-
 nucleotides = c("A", "C", "G", "T")
-
 intQuads = matrix(0,1,4)
 
 for(i in 1:numCols){
@@ -86,37 +66,26 @@ for(i in 1:nrow(intQuads)){
 finalQuads = finalQuads[-seq(1,4)]
 
 #Put column header on
-
 colnames(processedData)<-finalQuads
 
 #split data into training set and test set
-
 #70% of cases in training set 
 
 totalIdx<-1:nrow(splice_df)
-
 trainIdx <- sample(seq(1,nrow(splice_df)), 0.70 * nrow(splice_df) ,replace = FALSE)
-
 testIdx<- setdiff(totalIdx, trainIdx)
 
 trainDataY<-splice_df[trainIdx,]
-
 trainDataY<-as.factor(trainDataY$JunctionType)
-
 trainDataX<-processedData[trainIdx,]
 
 testDataY<-splice_df[testIdx,]
-
 testDataY<-as.factor(testDataY$JunctionType)
-
 testDataX<-processedData[testIdx,]
 
 #run the first model
-
 initialModel <- svm(trainDataX, trainDataY, kernel="radial", cost = 1, gamma = 100, type="C")
-
 testPreds<-predict(initialModel, testDataX)
-
 table(testPreds, testDataY)
 
 #tune the model
