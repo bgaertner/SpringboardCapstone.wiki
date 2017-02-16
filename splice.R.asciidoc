@@ -1,4 +1,4 @@
-``
+----
 require(psych)
 
 require(plyr)
@@ -99,7 +99,7 @@ trainIdx <- sample(seq(1,nrow(splice_df)), 0.70 * nrow(splice_df) ,replace = FAL
 
 testIdx<- setdiff(totalIdx, trainIdx)
 
-trainDataY<-as.factor(splice_df[trainIdx,])
+trainDataY<-splice_df[trainIdx,]
 
 trainDataY<-as.factor(trainDataY$JunctionType)
 
@@ -107,7 +107,7 @@ trainDataX<-processedData[trainIdx,]
 
 testDataY<-splice_df[testIdx,]
 
-testDataY<-testDataY$JunctionType
+testDataY<-as.factor(testDataY$JunctionType)
 
 testDataX<-processedData[testIdx,]
 
@@ -124,3 +124,4 @@ testPreds_tune<-tune (svm, train.x=trainDataX, train.y=trainDataY,
                       type="C", kernal="radial", 
                       ranges=list(cost=c(2)), 
                                   gamma=c(2))
+----
